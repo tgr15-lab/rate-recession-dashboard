@@ -10,15 +10,7 @@
 </div>
 {% endif %}
 
-<form method="GET" action="/" class="row g-2 align-items-end mb-4">
-  <div class="col-auto">
-    <label for="start_date" class="form-label">Start date</label>
-    <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}" min="1980-01-01">
-  </div>
-  <div class="col-auto">
-    <button type="submit" class="btn btn-primary">Update</button>
-  </div>
-</form>
+{% include "date_form.html" %}
 
 {% if chart %}
   {{ chart|safe }}

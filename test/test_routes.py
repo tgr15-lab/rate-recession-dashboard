@@ -30,3 +30,12 @@ def test_dashboard_live():
     response = client.get("/?start_date=bad")
     assert response.status_code == 200
     assert b"YYYY-MM-DD" in response.data
+
+
+@pytest.mark.skipif(CI_ENV, reason="avoids live requests on the CI server")
+def test_indicators_live():
+    """US-4: the Indicators page loads both charts."""
+    client = create_app().test_client()
+    response = client.get("/indicators")
+    assert response.status_code == 200
+    assert b"Unemployment Rate" in response.data
