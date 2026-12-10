@@ -1,14 +1,60 @@
 """Routes for the Dashboard and About pages."""
 
-from flask import Blueprint, render_template
+from datetime import date
+
+from flask import Blueprint, render_template, request, flash
+
+from app.fred import SERIES, fetch_series
+from app.indicators import latest_observation, inversion_status
+from app.dates import parse_start_date, default_start_date, format_date
+from app.charts import line_chart
 
 home_routes = Blueprint("home_routes", __name__)
+
+UNAVAILABLE_MESSAGE = "Economic data is temporarily unavailable. Please try again in a few minutes."
+
+
+def build_reading(series_id, observations):
+    """Turns a series' latest observation into one row of the Latest Readings table, or None."""
+    latest = latest_observation(observations or [])
+    if latest is None:
+        return None
+    info = SERIES[series_id]
+    return {
+        "title": info["title"],
+        "value": latest["value"],
+        "units": info["units"],
+        "date": format_date(latest["date"], info["frequency"]),
+    }
 
 
 @home_routes.route("/")
 def dashboard():
-    """Dashboard page. Placeholder until Milestone 5."""
-    return render_template("dashboard.html")
+    """Dashboard: inversion status, spread chart, date form, and latest readings."""
+    today = date.today()
+    start_date, error = parse_start_date(request.args.get("start_date"), today)
+    if error:
+        flash(error, "warning")
+
+    spread = fetch_series("T10Y2Y", start_date)
+    if not spread:
+        flash(UNAVAILABLE_MESSAGE, "danger")
+        return render_template("dashboard.html", start_date=start_date, status=None, chart=None, readings=[])
+
+    status = inversion_status("T10Y2Y", spread)
+    chart = line_chart(spread, SERIES["T10Y2Y"]["title"], "Percentage points", zero_line=True)
+
+    # The readings table always uses the last five years, so monthly series have data
+    # even if the user picks a very recent start date.
+    recent = default_start_date(today)
+    readings = [
+        build_reading("T10Y2Y", spread),
+        build_reading("UNRATE", fetch_series("UNRATE", recent)),
+        build_reading("CPIAUCSL", fetch_series("CPIAUCSL", recent, units="pc1")),
+    ]
+    readings = [row for row in readings if row is not None]
+
+    return render_template("dashboard.html", start_date=start_date, status=status, chart=chart, readings=readings)
 
 
 @home_routes.route("/about")

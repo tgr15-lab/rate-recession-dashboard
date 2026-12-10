@@ -2,5 +2,47 @@
 
 {% block content %}
 <h1>Dashboard</h1>
-<p>The yield curve status and charts arrive in Milestone 5.</p>
+
+{% if status %}
+<div class="alert {{ 'alert-danger' if status.inverted else 'alert-success' }}">
+  <h2 class="h4 mb-1">Yield curve: {{ "INVERTED" if status.inverted else "NOT INVERTED" }}</h2>
+  <p class="mb-0">10-year minus 2-year spread: {{ "%.2f"|format(status.value) }} percentage points, as of {{ status.date }}.</p>
+</div>
+{% endif %}
+
+<form method="GET" action="/" class="row g-2 align-items-end mb-4">
+  <div class="col-auto">
+    <label for="start_date" class="form-label">Start date</label>
+    <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}" min="1980-01-01">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Update</button>
+  </div>
+</form>
+
+{% if chart %}
+  {{ chart|safe }}
+  <p class="text-muted small">Source: FRED, Federal Reserve Bank of St. Louis</p>
+{% endif %}
+
+{% if readings %}
+<h2 class="h4 mt-4">Latest readings</h2>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr><th>Indicator</th><th>Value</th><th>Unit</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for row in readings %}
+      <tr>
+        <td>{{ row.title }}</td>
+        <td>{{ "%.2f"|format(row.value) }}</td>
+        <td>{{ row.units }}</td>
+        <td>{{ row.date }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
 {% endblock %}

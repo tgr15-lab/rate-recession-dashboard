@@ -49,3 +49,15 @@ def parse_start_date(text, today):
         return default, "The start date cannot be earlier than " + EARLIEST_START_DATE + "."
 
     return chosen.isoformat(), None
+
+    
+
+def format_date(date_text, frequency):
+    """
+    Formats a FRED date for display.
+
+    Daily dates stay as YYYY-MM-DD. Monthly dates become month and year, like "October 2026".
+    """
+    if frequency == "monthly":
+        return date.fromisoformat(date_text).strftime("%B %Y")
+    return date_text
