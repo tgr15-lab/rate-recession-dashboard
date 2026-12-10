@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from app.dates import default_start_date, parse_start_date
+from app.dates import default_start_date, parse_start_date, format_date
 
 TODAY = date(2026, 12, 9)
 
@@ -25,3 +25,10 @@ def test_parse_start_date_invalid():
         start_date, error = parse_start_date(bad_input, TODAY)
         assert start_date == "2021-12-09"
         assert error is not None
+
+
+
+def test_format_date():
+    """FR-6: monthly dates show month and year; daily dates stay YYYY-MM-DD."""
+    assert format_date("2026-10-01", "monthly") == "October 2026"
+    assert format_date("2026-12-08", "daily") == "2026-12-08"
