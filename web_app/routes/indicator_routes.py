@@ -7,7 +7,7 @@ from flask import Blueprint, render_template, request, flash
 from app.fred import SERIES, fetch_series
 from app.dates import parse_start_date
 from app.charts import line_chart
-from web_app.routes.home_routes import UNAVAILABLE_MESSAGE
+from web_app.routes.home_routes import UNAVAILABLE_MESSAGE, get_recessions
 
 indicator_routes = Blueprint("indicator_routes", __name__)
 
@@ -26,8 +26,9 @@ def indicators():
         flash(UNAVAILABLE_MESSAGE, "danger")
         return render_template("indicators.html", start_date=start_date, charts=[])
 
+    recessions = get_recessions(start_date)
     charts = [
-        line_chart(unemployment, SERIES["UNRATE"]["title"], "Percent"),
-        line_chart(inflation, SERIES["CPIAUCSL"]["title"], "Percent change from a year ago"),
+        line_chart(unemployment, SERIES["UNRATE"]["title"], "Percent", recessions=recessions),
+        line_chart(inflation, SERIES["CPIAUCSL"]["title"], "Percent change from a year ago", recessions=recessions),
     ]
     return render_template("indicators.html", start_date=start_date, charts=charts)

@@ -34,3 +34,25 @@ def inversion_status(series_id, observations):
         "value": latest["value"],
         "inverted": is_inverted(latest["value"]),
     }
+
+
+def recession_periods(observations):
+    """
+    Finds each recession in a USREC series (1 = recession, 0 = expansion).
+
+    Returns:
+        list of dicts like {"start": "2020-02-01", "end": "2020-05-01"}.
+        "end" is the first month back in expansion, so a shaded band covers the whole recession.
+        If the series ends during a recession, "end" is the last date.
+    """
+    periods = []
+    start = None
+    for obs in observations:
+        if obs["value"] == 1 and start is None:
+            start = obs["date"]
+        elif obs["value"] == 0 and start is not None:
+            periods.append({"start": start, "end": obs["date"]})
+            start = None
+    if start is not None:
+        periods.append({"start": start, "end": observations[-1]["date"]})
+    return periods

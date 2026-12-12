@@ -1,6 +1,6 @@
-"""Tests for app/indicators.py (PRD tests T-3, T-4, T-5)."""
+"""Tests for app/indicators.py (PRD tests T-3, T-4, T-5, T-9)."""
 
-from app.indicators import latest_observation, is_inverted, inversion_status
+from app.indicators import latest_observation, is_inverted, inversion_status, recession_periods
 
 SAMPLE = [
     {"date": "2026-11-25", "value": 0.24},
@@ -30,3 +30,18 @@ def test_inversion_status():
         "inverted": False,
     }
     assert inversion_status("T10Y2Y", []) is None
+
+
+def test_recession_periods():
+    """T-9: finds each run of 1s; a band ends at the first month back in expansion."""
+    usrec = [
+        {"date": "2020-01-01", "value": 0.0},
+        {"date": "2020-02-01", "value": 1.0},
+        {"date": "2020-03-01", "value": 1.0},
+        {"date": "2020-04-01", "value": 0.0},
+    ]
+    assert recession_periods(usrec) == [{"start": "2020-02-01", "end": "2020-04-01"}]
+    # A series that ends during a recession closes the band at its last date.
+    assert recession_periods(usrec[:3]) == [{"start": "2020-02-01", "end": "2020-03-01"}]
+    # No recession means no bands.
+    assert recession_periods([{"date": "2026-01-01", "value": 0.0}]) == []
