@@ -5,13 +5,18 @@ from datetime import date
 from flask import Blueprint, render_template, request, flash
 
 from app.fred import SERIES, fetch_series
-from app.indicators import latest_observation, inversion_status
+from app.indicators import latest_observation, inversion_status, recession_periods
 from app.dates import parse_start_date, default_start_date, format_date
 from app.charts import line_chart
 
 home_routes = Blueprint("home_routes", __name__)
 
 UNAVAILABLE_MESSAGE = "Economic data is temporarily unavailable. Please try again in a few minutes."
+
+
+def get_recessions(start_date):
+    """Fetches USREC and returns its recession periods, or an empty list if it is unavailable."""
+    return recession_periods(fetch_series("USREC", start_date) or [])
 
 
 def build_reading(series_id, observations):
@@ -42,7 +47,13 @@ def dashboard():
         return render_template("dashboard.html", start_date=start_date, status=None, chart=None, readings=[])
 
     status = inversion_status("T10Y2Y", spread)
-    chart = line_chart(spread, SERIES["T10Y2Y"]["title"], "Percentage points", zero_line=True)
+    chart = line_chart(
+        spread,
+        SERIES["T10Y2Y"]["title"],
+        "Percentage points",
+        zero_line=True,
+        recessions=get_recessions(start_date),
+    )
 
     # The readings table always uses the last five years, so monthly series have data
     # even if the user picks a very recent start date.
