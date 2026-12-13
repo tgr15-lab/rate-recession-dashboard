@@ -5,7 +5,7 @@ from datetime import date
 from flask import Blueprint, render_template, request, flash
 
 from app.fred import SERIES, fetch_series
-from app.indicators import latest_observation, inversion_status, recession_periods
+from app.indicators import latest_observation, inversion_status, inversion_periods, recession_periods
 from app.dates import parse_start_date, default_start_date, format_date
 from app.charts import line_chart
 
@@ -35,7 +35,7 @@ def build_reading(series_id, observations):
 
 @home_routes.route("/")
 def dashboard():
-    """Dashboard: inversion status, spread chart, date form, and latest readings."""
+    """Dashboard: inversion status, spread chart, date form, latest readings, and inversion history."""
     today = date.today()
     start_date, error = parse_start_date(request.args.get("start_date"), today)
     if error:
@@ -44,7 +44,14 @@ def dashboard():
     spread = fetch_series("T10Y2Y", start_date)
     if not spread:
         flash(UNAVAILABLE_MESSAGE, "danger")
-        return render_template("dashboard.html", start_date=start_date, status=None, chart=None, readings=[])
+        return render_template(
+            "dashboard.html",
+            start_date=start_date,
+            status=None,
+            chart=None,
+            readings=[],
+            inversions=[],
+        )
 
     status = inversion_status("T10Y2Y", spread)
     chart = line_chart(
@@ -65,7 +72,16 @@ def dashboard():
     ]
     readings = [row for row in readings if row is not None]
 
-    return render_template("dashboard.html", start_date=start_date, status=status, chart=chart, readings=readings)
+    inversions = inversion_periods(spread)
+
+    return render_template(
+        "dashboard.html",
+        start_date=start_date,
+        status=status,
+        chart=chart,
+        readings=readings,
+        inversions=inversions,
+    )
 
 
 @home_routes.route("/about")

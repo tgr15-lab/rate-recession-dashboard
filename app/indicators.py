@@ -1,5 +1,7 @@
 """Functions that interpret FRED observations, such as whether the yield curve is inverted."""
 
+from datetime import date
+
 
 def latest_observation(observations):
     """
@@ -34,6 +36,44 @@ def inversion_status(series_id, observations):
         "value": latest["value"],
         "inverted": is_inverted(latest["value"]),
     }
+
+
+def inversion_periods(observations, min_days=10):
+    """
+    Finds each stretch where the yield spread stayed below zero.
+
+    Params:
+        observations (list): spread observations, oldest first.
+        min_days (int): shorter stretches are left out, since brief dips are noise.
+
+    Returns:
+        list of dicts like {"start": "2022-07-06", "end": "2024-08-26", "days": 783}, newest first.
+        "end" is None if the inversion is still going on at the latest reading.
+        "days" counts calendar days from start to end (or to the latest reading), inclusive.
+    """
+    runs = []
+    start = None
+    last_inverted = None
+    for obs in observations:
+        if is_inverted(obs["value"]):
+            if start is None:
+                start = obs["date"]
+            last_inverted = obs["date"]
+        elif start is not None:
+            runs.append({"start": start, "end": last_inverted})
+            start = None
+    if start is not None:
+        runs.append({"start": start, "end": None})
+
+    periods = []
+    for run in runs:
+        last_day = run["end"] or observations[-1]["date"]
+        days = (date.fromisoformat(last_day) - date.fromisoformat(run["start"])).days + 1
+        if days >= min_days:
+            periods.append({"start": run["start"], "end": run["end"], "days": days})
+
+    periods.reverse()
+    return periods
 
 
 def recession_periods(observations):
