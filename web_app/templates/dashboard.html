@@ -37,4 +37,28 @@
   </table>
 </div>
 {% endif %}
+
+{% if status %}
+<h2 class="h4 mt-4">Past inversions (10 days or longer)</h2>
+{% if inversions %}
+<div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr><th>Start</th><th>End</th><th>Length (days)</th></tr>
+    </thead>
+    <tbody>
+      {% for period in inversions %}
+      <tr>
+        <td>{{ period.start }}</td>
+        <td>{{ period.end if period.end else "Ongoing" }}</td>
+        <td>{{ period.days }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>No inversions of 10 days or longer in this period. Try an earlier start date.</p>
+{% endif %}
+{% endif %}
 {% endblock %}
