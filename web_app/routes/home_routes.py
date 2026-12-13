@@ -48,18 +48,25 @@ def dashboard():
             "dashboard.html",
             start_date=start_date,
             status=None,
+            status_3m=None,
             chart=None,
             readings=[],
             inversions=[],
         )
 
+    spread_3m = fetch_series("T10Y3M", start_date) or []
+
     status = inversion_status("T10Y2Y", spread)
+    status_3m = inversion_status("T10Y3M", spread_3m)
+
     chart = line_chart(
         spread,
-        SERIES["T10Y2Y"]["title"],
+        "Treasury Yield Spreads",
         "Percentage points",
         zero_line=True,
         recessions=get_recessions(start_date),
+        line_name="10-Year minus 2-Year",
+        extra_lines=[{"name": "10-Year minus 3-Month", "observations": spread_3m}],
     )
 
     # The readings table always uses the last five years, so monthly series have data
@@ -67,6 +74,7 @@ def dashboard():
     recent = default_start_date(today)
     readings = [
         build_reading("T10Y2Y", spread),
+        build_reading("T10Y3M", spread_3m),
         build_reading("UNRATE", fetch_series("UNRATE", recent)),
         build_reading("CPIAUCSL", fetch_series("CPIAUCSL", recent, units="pc1")),
     ]
@@ -78,6 +86,7 @@ def dashboard():
         "dashboard.html",
         start_date=start_date,
         status=status,
+        status_3m=status_3m,
         chart=chart,
         readings=readings,
         inversions=inversions,

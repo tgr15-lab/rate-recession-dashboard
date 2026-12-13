@@ -3,7 +3,17 @@
 import plotly.graph_objects as go
 
 
-def line_chart(observations, title, y_title, zero_line=False, recessions=None):
+def add_line(fig, observations, name):
+    """Adds one line to a Plotly figure from a list of observations."""
+    fig.add_trace(go.Scatter(
+        x=[obs["date"] for obs in observations],
+        y=[obs["value"] for obs in observations],
+        mode="lines",
+        name=name,
+    ))
+
+
+def line_chart(observations, title, y_title, zero_line=False, recessions=None, line_name=None, extra_lines=None):
     """
     Builds a line chart from a list of observations.
 
@@ -13,15 +23,16 @@ def line_chart(observations, title, y_title, zero_line=False, recessions=None):
         y_title (str): the y-axis label, with units.
         zero_line (bool): if True, draws a dashed line at zero.
         recessions (list): optional periods from recession_periods, drawn as gray bands.
+        line_name (str): optional legend name for the main line; defaults to the title.
+        extra_lines (list): optional more lines, as dicts like {"name": "...", "observations": [...]}.
 
     Returns:
         HTML for the chart, ready to place in a template with |safe.
     """
-    dates = [obs["date"] for obs in observations]
-    values = [obs["value"] for obs in observations]
-
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=dates, y=values, mode="lines", name=title))
+    add_line(fig, observations, line_name or title)
+    for line in extra_lines or []:
+        add_line(fig, line["observations"], line["name"])
 
     if zero_line:
         fig.add_hline(y=0, line_dash="dash", line_color="gray")
@@ -36,5 +47,7 @@ def line_chart(observations, title, y_title, zero_line=False, recessions=None):
         template="plotly_white",
         height=420,
         margin=dict(l=40, r=20, t=60, b=40),
+        showlegend=bool(extra_lines),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
     return fig.to_html(full_html=False, include_plotlyjs="cdn")
