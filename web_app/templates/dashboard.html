@@ -7,6 +7,9 @@
 <div class="alert {{ 'alert-danger' if status.inverted else 'alert-success' }}">
   <h2 class="h4 mb-1">Yield curve: {{ "INVERTED" if status.inverted else "NOT INVERTED" }}</h2>
   <p class="mb-0">10-year minus 2-year spread: {{ "%.2f"|format(status.value) }} percentage points, as of {{ status.date }}.</p>
+  {% if status_3m %}
+  <p class="mb-0">10-year minus 3-month spread: {{ "%.2f"|format(status_3m.value) }} percentage points ({{ "inverted" if status_3m.inverted else "not inverted" }}), as of {{ status_3m.date }}.</p>
+  {% endif %}
 </div>
 {% endif %}
 
@@ -39,7 +42,7 @@
 {% endif %}
 
 {% if status %}
-<h2 class="h4 mt-4">Past inversions (10 days or longer)</h2>
+<h2 class="h4 mt-4">Past inversions of the 10-year minus 2-year spread (10 days or longer)</h2>
 {% if inversions %}
 <div class="table-responsive">
   <table class="table">
