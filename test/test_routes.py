@@ -39,3 +39,15 @@ def test_indicators_live():
     response = client.get("/indicators")
     assert response.status_code == 200
     assert b"Unemployment Rate" in response.data
+
+
+@pytest.mark.skipif(CI_ENV, reason="avoids live requests on the CI server")
+def test_status_json_live():
+    """US-14: the JSON endpoint returns a verdict for both spreads."""
+    client = create_app().test_client()
+    response = client.get("/api/status.json")
+    assert response.status_code == 200
+    data = response.get_json()
+    for series_id in ["T10Y2Y", "T10Y3M"]:
+        assert data[series_id]["series_id"] == series_id
+        assert data[series_id]["inverted"] in [True, False]
