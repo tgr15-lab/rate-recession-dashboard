@@ -7,6 +7,7 @@ from flask import Flask
 
 from web_app.routes.home_routes import home_routes
 from web_app.routes.indicator_routes import indicator_routes
+from web_app.routes.api_routes import api_routes
 
 load_dotenv()
 
@@ -19,6 +20,7 @@ def create_app():
     app.config["SECRET_KEY"] = SECRET_KEY
     app.register_blueprint(home_routes)
     app.register_blueprint(indicator_routes)
+    app.register_blueprint(api_routes)
     return app
 
 
